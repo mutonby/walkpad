@@ -1,0 +1,13 @@
+# Datos y registros personales
+*.db
+*.db-journal
+*.log
+*.bak*
+
+# La app se genera con make-app.sh (lleva rutas de cada máquina)
+WalkPad.app/
+
+.DS_Store
+__pycache__/
+.venv/
+.env

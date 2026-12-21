@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WalkPad</title>
+<style>
+  :root {
+    --bg: #06080b; --ink: #f4f7fa; --dim: #8b97a6; --faint: #4d5866;
+    --glass: rgba(255,255,255,.035); --edge: rgba(255,255,255,.08);
+    --lime: #c8ff4d; --mint: #4dffb8; --orange: #ff8a3d; --violet: #a08cff; --sky: #5cc8ff;
+    --round: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--bg); }
+  body { color: var(--ink); font: 15px/1.45 -apple-system, "SF Pro Text", system-ui, sans-serif; min-height: 100vh;
+         padding: 28px 16px 56px; -webkit-font-smoothing: antialiased;
+         background:
+           radial-gradient(900px 520px at 12% -8%, rgba(200,255,77,.13), transparent 62%),
+           radial-gradient(760px 520px at 100% 0%, rgba(92,200,255,.10), transparent 60%),
+           radial-gradient(900px 600px at 50% 115%, rgba(160,140,255,.10), transparent 60%), var(--bg);
+         background-attachment: fixed; }
+  .wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 18px; grid-template-columns: repeat(12, 1fr); }
+  .num { font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -.035em; }
+
+  header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 40px; height: 40px; border-radius: 13px; background: var(--lime); display: grid; place-content: center; font-size: 21px;
+          box-shadow: 0 6px 24px rgba(200,255,77,.35); }
+  .brand h1 { font: 800 21px/1.1 var(--round); letter-spacing: -.02em; }
+  .brand p { color: var(--dim); font-size: 13px; }
+  .pill { display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px; border-radius: 99px; font-size: 13px; font-weight: 600;
+          background: var(--glass); border: 1px solid var(--edge); color: var(--dim); }
+  .pill.on { color: var(--lime); border-color: rgba(200,255,77,.35); background: rgba(200,255,77,.08); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+  .pill.on .dot { background: var(--lime); animation: pulse 1.5s infinite; }
+  .pill.idle .dot { background: var(--orange); }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(200,255,77,.7); } 100% { box-shadow: 0 0 0 10px rgba(200,255,77,0); } }
+
+  .card { background: var(--glass); border: 1px solid var(--edge); border-radius: 24px; padding: 22px; min-width: 0; position: relative;
+          backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .card > h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--dim); margin-bottom: 16px;
+               display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card > h2 em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--faint); }
+  .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c7 { grid-column: span 7; }
+  .c8 { grid-column: span 8; } .c12 { grid-column: 1 / -1; }
+  @media (max-width: 920px) { .c3, .c4, .c5, .c7, .c8 { grid-column: 1 / -1; } }
+
+  /* ── hero ── */
+  .hero { display: flex; gap: 34px; align-items: center; flex-wrap: wrap; justify-content: center; padding: 30px;
+          background: linear-gradient(140deg, rgba(200,255,77,.07), rgba(255,255,255,.02) 45%, rgba(92,200,255,.05)); }
+  .ring { position: relative; width: 272px; height: 272px; flex: none; }
+  .ring svg { transform: rotate(-90deg); overflow: visible; }
+  .ring circle { fill: none; stroke-width: 20; stroke-linecap: round; }
+  .ring .track { stroke: rgba(255,255,255,.07); }
+  .ring .bar { stroke: url(#g); transition: stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 0 14px rgba(200,255,77,.45)); }
+  .ring .mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 2px; }
+  .ring .big { font-size: 62px; line-height: 1; }
+  .ring .lbl { color: var(--dim); font-size: 14px; }
+  .ring .pct { margin: 8px auto 0; font: 700 13px var(--round); color: #0a1400; background: var(--lime); padding: 3px 11px; border-radius: 99px; }
+  .goal-btn { background: none; border: 0; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; border-bottom: 1px dashed var(--faint); padding: 0; }
+  .goal-btn:hover { color: var(--lime); border-color: var(--lime); }
+  .side { flex: 1; min-width: 260px; display: grid; gap: 20px; }
+  .hello { color: var(--dim); font-size: 14px; }
+  .msg { font: 700 26px/1.2 var(--round); letter-spacing: -.02em; text-wrap: balance; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat { background: rgba(0,0,0,.28); border: 1px solid var(--edge); border-radius: 16px; padding: 12px 14px; }
+  .stat b { display: block; font: 800 24px/1.15 var(--round); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: var(--dim); }
+
+  /* ── en directo ── */
+  .live { display: flex; flex-direction: column; overflow: hidden; }
+  .live.walking { border-color: rgba(200,255,77,.4); box-shadow: 0 0 60px -20px rgba(200,255,77,.5); }
+  .speed { font-size: 84px; line-height: .95; }
+  .speed small { font: 600 18px var(--round); color: var(--dim); letter-spacing: 0; }
+  .belt { height: 12px; border-radius: 99px; margin: 16px 0 18px; background: rgba(255,255,255,.06); overflow: hidden; }
+  .belt i { display: block; height: 100%; width: calc(100% + 40px); opacity: .25;
+            background: repeating-linear-gradient(115deg, var(--faint) 0 10px, transparent 10px 20px); }
+  .live.walking .belt i { opacity: 1; background: repeating-linear-gradient(115deg, var(--lime) 0 10px, transparent 10px 20px);
+                          animation: belt var(--beltdur, 1s) linear infinite; }
+  @keyframes belt { to { transform: translateX(-23px); } }
+  .remote { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--edge); display: grid; gap: 10px; }
+  .remote .row { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 10px; }
+  .remote .chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .rb { height: 54px; border-radius: 16px; border: 1px solid var(--edge); background: rgba(255,255,255,.06); color: var(--ink);
+        font: 800 24px var(--round); cursor: pointer; transition: transform .08s, background .15s, opacity .15s; }
+  .rb:hover:not(:disabled) { background: rgba(255,255,255,.12); }
+  .rb:active:not(:disabled) { transform: scale(.95); }
+  .rb:disabled { opacity: .3; cursor: default; }
+  .rb.go { background: var(--lime); color: #0a1400; border-color: transparent; font-size: 16px; }
+  .rb.go:hover:not(:disabled) { background: #d6ff7a; }
+  .rb.go.stop { background: #ff5d5d; color: #fff; }
+  .rb.go.stop:hover:not(:disabled) { background: #ff7a7a; }
+  .rb.chip { height: 34px; font-size: 13px; font-weight: 700; border-radius: 11px; color: var(--dim); }
+  .rb.chip.sel { color: var(--lime); border-color: rgba(200,255,77,.45); background: rgba(200,255,77,.08); }
+  .rb.off { height: 38px; font-size: 13px; font-weight: 700; color: var(--dim); border-radius: 12px; }
+  .live-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: auto; }
+
+  /* ── racha / nivel / récords ── */
+  .streak { display: flex; align-items: center; gap: 14px; }
+  .flame { font-size: 46px; filter: drop-shadow(0 0 18px rgba(255,138,61,.6)); }
+  .flame.off { filter: grayscale(1) opacity(.4); }
+  .streak b { font-size: 50px; line-height: 1; color: var(--orange); }
+  .streak span { color: var(--dim); font-size: 13px; display: block; }
+  .dots { display: flex; gap: 6px; margin-top: 16px; }
+  .dots div { flex: 1; text-align: center; font-size: 11px; color: var(--faint); }
+  .dots i { display: block; aspect-ratio: 1; max-width: 30px; margin: 0 auto 5px; border-radius: 50%; border: 2px solid rgba(255,255,255,.1); }
+  .dots .met i { background: var(--orange); border-color: var(--orange); box-shadow: 0 0 12px rgba(255,138,61,.5); }
+  .dots .today i { border-color: var(--ink); }
+  .sub { color: var(--dim); font-size: 13px; margin-top: 12px; }
+
+  .lvl { display: flex; align-items: center; gap: 16px; }
+  .badge { width: 72px; height: 72px; flex: none; display: grid; place-content: center; font: 800 30px var(--round); color: #150c3a;
+           background: linear-gradient(140deg, #d3c9ff, var(--violet)); box-shadow: 0 8px 30px rgba(160,140,255,.4);
+           clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); }
+  .lvl small { color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  .lvl b { display: block; font: 800 24px/1.15 var(--round); }
+  .prog { height: 10px; background: rgba(255,255,255,.07); border-radius: 99px; overflow: hidden; margin-top: 18px; }
+  .prog i { display: block; height: 100%; background: linear-gradient(90deg, var(--violet), #e0d9ff); border-radius: 99px; transition: width 1s; }
+
+  .rec { display: grid; gap: 12px; }
+  .rec div { display: flex; align-items: center; gap: 12px; }
+  .rec .ic { width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,.06); display: grid; place-content: center; font-size: 18px; flex: none; }
+  .rec b { font: 800 19px/1.1 var(--round); display: block; font-variant-numeric: tabular-nums; }
+  .rec span { color: var(--dim); font-size: 12px; }
+
+  /* ── camino ── */
+  .route-wrap { overflow-x: auto; margin: 0 -6px; }
+  .route { display: block; width: 100%; min-width: 680px; height: auto; }
+  .route .base { fill: none; stroke: rgba(255,255,255,.1); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 2 12; }
+  .route .done { fill: none; stroke: url(#rg); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 1.2s; filter: drop-shadow(0 0 8px rgba(255,138,61,.6)); }
+  .route .stop { fill: var(--bg); stroke: var(--faint); stroke-width: 2.5; }
+  .route .stop.ok { fill: var(--orange); stroke: var(--orange); }
+  .route text { fill: var(--dim); font: 600 12px -apple-system, system-ui, sans-serif; }
+  .route text.ok { fill: var(--ink); }
+  .route .me { fill: var(--lime); stroke: var(--bg); stroke-width: 4; filter: drop-shadow(0 0 10px rgba(200,255,77,.9)); }
+  .route .halo { fill: rgba(200,255,77,.25); animation: halo 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes halo { from { transform: scale(.6); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+  .cam-msg { font: 600 16px var(--round); margin-top: 6px; }
+  .cam-msg b { color: var(--orange); }
+
+  /* ── gráficas ── */
+  .chart { position: relative; height: 170px; display: flex; align-items: flex-end; gap: 10px; padding-top: 18px; }
+  .chart .goal { position: absolute; left: 0; right: 0; border-top: 1.5px dashed rgba(200,255,77,.45); pointer-events: none; }
+  .chart .goal span { position: absolute; right: 0; top: -17px; font-size: 11px; color: var(--lime); font-weight: 600; }
+  .col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 7px; min-width: 0; }
+  .col .b { width: 100%; max-width: 54px; border-radius: 10px 10px 4px 4px; background: rgba(255,255,255,.12); min-height: 4px; }
+  .col .b.met { background: linear-gradient(180deg, var(--lime), #7fd61a); box-shadow: 0 0 18px -4px rgba(200,255,77,.6); }
+  .col .b.now { background: linear-gradient(180deg, var(--sky), #2b8fd6); }
+  .col .lab { font-size: 12px; color: var(--dim); font-weight: 600; height: 16px; }
+  .col.today .lab { color: var(--ink); }
+  .col .val { font: 700 11px var(--round); color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hours { gap: 4px; }
+  .hours .b { border-radius: 5px 5px 2px 2px; background: rgba(255,255,255,.07); }
+  .hours .b.met { background: var(--sky); box-shadow: none; }
+  .hours .b.now { background: var(--lime); }
+  .hours .lab { font-size: 11px; font-weight: 500; }
+
+  /* ── logros ── */
+  .ach { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 8px; }
+  .a { text-align: center; }
+  .medal { width: 62px; height: 62px; margin: 0 auto 8px; border-radius: 50%; display: grid; place-content: center; font-size: 27px;
+           background: rgba(255,255,255,.04); border: 2px dashed rgba(255,255,255,.12); filter: grayscale(1); opacity: .45; }
+  .a.on .medal { filter: none; opacity: 1; border: 0; background: radial-gradient(circle at 30% 25%, #fff3c4, #ffc93d 55%, #d98a00);
+                 box-shadow: 0 6px 22px rgba(255,190,50,.4), inset 0 -3px 6px rgba(0,0,0,.2); }
+  .a b { display: block; font-size: 13px; line-height: 1.2; color: var(--dim); }
+  .a.on b { color: var(--ink); }
+  .a span { font-size: 11px; color: var(--faint); line-height: 1.25; display: block; margin-top: 2px; }
+
+  /* ── calendario mes / año ── */
+  .cal-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .seg { display: inline-flex; background: rgba(0,0,0,.3); border: 1px solid var(--edge); border-radius: 12px; padding: 3px; }
+  .seg button, .cal-nav button { font: 700 13px var(--round); color: var(--dim); background: none; border: 0; cursor: pointer; }
+  .seg button { padding: 6px 16px; border-radius: 9px; }
+  .seg button.sel { background: var(--lime); color: #0a1400; }
+  .cal-nav { display: flex; align-items: center; gap: 6px; }
+  .cal-nav b { font: 800 17px var(--round); min-width: 150px; text-align: center; text-transform: capitalize; }
+  .cal-nav button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--edge); background: rgba(255,255,255,.05); font-size: 18px; color: var(--ink); }
+  .cal-nav button:disabled { opacity: .25; cursor: default; }
+  .cal-legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 16px; font-size: 12px; color: var(--dim); }
+  .cal-legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .cal-legend i { width: 13px; height: 13px; border-radius: 4px; }
+  .d-met { background: var(--lime); }
+  .d-part { background: rgba(255,138,61,.55); }
+  .d-none { background: rgba(255,93,93,.32); }
+  .month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .month .wd { text-align: center; font-size: 11px; font-weight: 700; color: var(--faint); padding-bottom: 2px; }
+  .month .c { position: relative; height: 66px; border-radius: 12px; padding: 7px 9px; display: flex; flex-direction: column; justify-content: space-between;
+              border: 1px solid transparent; overflow: hidden; }
+  .month .c .n { font: 700 13px var(--round); color: var(--dim); }
+  .month .c .v { font: 800 13px var(--round); font-variant-numeric: tabular-nums; position: relative; }
+  .month .c.d-none { background: rgba(255,93,93,.07); border-color: rgba(255,93,93,.25); }
+  .month .c.d-none .n { color: #ff8f8f; }
+  .month .c.d-part { background: rgba(255,138,61,.10); border-color: rgba(255,138,61,.3); }
+  .month .c.d-part .v { color: var(--orange); }
+  .month .c.d-part .fill { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--orange); border-radius: 0 3px 3px 0; }
+  .month .c.d-met { background: linear-gradient(160deg, rgba(200,255,77,.28), rgba(200,255,77,.10)); border-color: rgba(200,255,77,.45); }
+  .month .c.d-met .n, .month .c.d-met .v { color: var(--lime); }
+  .month .c.off { opacity: .35; border: 1px dashed rgba(255,255,255,.08); background: none; }
+  .month .c.blank { visibility: hidden; }
+  .month .c.today { box-shadow: 0 0 0 2px var(--ink); }
+  .year { display: grid; grid-template-columns: repeat(6, 1fr); gap: 22px 20px; }
+  .year h3 { font: 700 13px var(--round); color: var(--dim); margin-bottom: 7px; text-transform: capitalize; display: flex; justify-content: space-between; }
+  .year h3 em { font-style: normal; color: var(--lime); font-weight: 600; }
+  .mini { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .mini i { aspect-ratio: 1; border-radius: 4px; }
+  .mini i.off { background: rgba(255,255,255,.04); }
+  .mini i.blank { visibility: hidden; }
+  .mini i.today { outline: 2px solid var(--ink); outline-offset: 1px; }
+  @media (max-width: 920px) { .year { grid-template-columns: repeat(3, 1fr); } .month .c { height: 52px; padding: 5px 6px; } .month .c .v { font-size: 11px; } }
+  @media (max-width: 560px) { .year { grid-template-columns: repeat(2, 1fr); } .month .c .v { display: none; } }
+
+  .sess { display: grid; gap: 8px; }
+  .sess .row { display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,.28); border: 1px solid var(--edge); border-radius: 14px; padding: 10px 14px; }
+  .sess time { font: 800 16px var(--round); color: var(--sky); }
+  .sess .row div { flex: 1; text-align: right; font-size: 13px; color: var(--dim); }
+  .sess .row div b { color: var(--ink); font: 700 15px var(--round); font-variant-numeric: tabular-nums; }
+  .empty { color: var(--faint); font-size: 14px; }
+
+  .toast { position: fixed; left: 50%; bottom: 30px; transform: translate(-50%, calc(100% + 50px)); background: var(--lime); color: #0a1400;
+           padding: 14px 22px; border-radius: 99px; font: 800 16px var(--round); transition: transform .45s cubic-bezier(.2,1.3,.4,1);
+           z-index: 5; box-shadow: 0 12px 50px rgba(200,255,77,.45); white-space: nowrap; }
+  .toast.show { transform: translate(-50%, 0); }
+  canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">👟</div>
+      <div><h1>WalkPad</h1><p id="date"></p></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="pill" id="rem" style="cursor:pointer;font-family:inherit" title="Cambiar los recordatorios">🔔 <span id="rem-t">Avisos</span></button>
+    <button class="pill" id="svc" style="cursor:pointer;font-family:inherit" title="Conectar o desconectar el Bluetooth de la cinta">📴 <span id="svc-t">Desconectar</span></button>
+    <div class="pill" id="pill"><i class="dot"></i><span id="conn">Conectando…</span></div>
+    </div>
+  </header>
+
+  <section class="card hero c8">
+    <div class="ring">
+      <svg width="272" height="272" viewBox="0 0 272 272">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4dffb8"/><stop offset="1" stop-color="#c8ff4d"/></linearGradient></defs>
+        <circle class="track" cx="136" cy="136" r="120"/>
+        <circle class="bar" id="ring" cx="136" cy="136" r="120" stroke-dasharray="754" stroke-dashoffset="754"/>
+      </svg>
+      <div class="mid">
+        <div class="big num" id="steps">0</div>
+        <div class="lbl">pasos de <button class="goal-btn" id="goal" title="Cambiar objetivo">8.000</button></div>
+        <div class="pct" id="pct">0 %</div>
+      </div>
+    </div>
+    <div class="side">
+      <div>
+        <div class="hello" id="hello"></div>
+        <div class="msg" id="msg">—</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="km">0</b><span>km</span></div>
+        <div class="stat"><b id="min">0</b><span>min activos</span></div>
+        <div class="stat"><b id="kcal">0</b><span>kcal</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card live c4" id="live">
+    <h2>En directo</h2>
+    <div class="speed num"><span id="speed">0,0</span> <small>km/h</small></div>
+    <div class="belt"><i></i></div>
+    <div class="live-grid">
+      <div class="stat"><b id="s-steps">0</b><span>pasos sesión</span></div>
+      <div class="stat"><b id="s-km">0</b><span>km sesión</span></div>
+      <div class="stat"><b id="s-time">0:00</b><span>tiempo</span></div>
+      <div class="stat"><b id="s-cad">—</b><span>pasos/min</span></div>
+    </div>
+    <div class="remote" id="remote">
+      <div class="row">
+        <button class="rb" id="rc-down" title="Bajar 0,5 km/h">−</button>
+        <button class="rb go" id="rc-go">▶ Empezar</button>
+        <button class="rb" id="rc-up" title="Subir 0,5 km/h">+</button>
+      </div>
+      <div class="chips" id="rc-chips"></div>
+      <button class="rb off" id="rc-off">⏻ Apagar del todo</button>
+    </div>
+  </section>
+
+  <section class="card c4">
+    <h2>Racha</h2>
+    <div class="streak">
+      <div class="flame" id="flame">🔥</div>
+      <div><b class="num" id="streak">0</b><span id="streak-unit">días seguidos</span></div>
+    </div>
+    <div class="dots" id="dots"></div>
+    <p class="sub" id="streak-sub"></p>
+  </section>
+
+  <section class="card c4">
+    <h2>Nivel</h2>
+    <div class="lvl">
+      <div class="badge" id="lvl-n">1</div>
+      <div><small>Rango</small><b id="lvl-name">Paseante</b></div>
+    </div>
+    <div class="prog"><i id="lvl-bar" style="width:0"></i></div>
+    <p class="sub" id="lvl-xp"></p>
+  </section>
+
+  <section class="card c4">
+    <h2>Récords</h2>
+    <div class="rec">
+      <div><i class="ic">🏆</i><p><b id="r-best">0</b><span>pasos en tu mejor día</span></p></div>
+      <div><i class="ic">⚡</i><p><b id="r-speed">0</b><span>km/h de velocidad máxima</span></p></div>
+      <div><i class="ic">🌍</i><p><b id="r-total">0</b><span>km acumulados</span></p></div>
+    </div>
+  </section>
+
+  <section class="card c12">
+    <h2>Tu Camino de Santiago <em id="cam-sub"></em></h2>
+    <div class="route-wrap">
+      <svg class="route" viewBox="0 0 1000 170" id="route">
+        <defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#ffc93d"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs>
+        <path class="base" id="rbase" d="M24,112 C150,30 250,150 390,92 S620,36 745,100 S910,128 976,58"/>
+        <path class="done" id="rdone" d="M24,112 C150,30 250,150 390,92 S620,36 745,100 S910,128 976,58"/>
+        <g id="rstops"></g>
+        <circle class="halo" id="rhalo" r="12"/><circle class="me" id="rme" r="8"/>
+      </svg>
+    </div>
+    <div class="cam-msg" id="cam-msg"></div>
+  </section>
+
+  <section class="card c5">
+    <h2>Últimos 7 días</h2>
+    <div class="chart" id="week"></div>
+  </section>
+
+  <section class="card c7">
+    <h2>Hoy por horas <em>pasos</em></h2>
+    <div class="chart hours" id="hours"></div>
+  </section>
+
+  <section class="card c12">
+    <h2>Calendario <em id="cal-sub"></em></h2>
+    <div class="cal-bar">
+      <div class="seg"><button id="cal-m" class="sel">Mes</button><button id="cal-y">Año</button></div>
+      <div class="cal-nav"><button id="cal-prev" title="Anterior">‹</button><b id="cal-title"></b><button id="cal-next" title="Siguiente">›</button></div>
+    </div>
+    <div id="cal"></div>
+    <div class="cal-legend">
+      <span><i class="d-met"></i>Objetivo cumplido</span>
+      <span><i class="d-part"></i>Anduve, sin llegar</span>
+      <span><i class="d-none"></i>No anduve</span>
+    </div>
+  </section>
+
+  <section class="card c8">
+    <h2>Logros <em id="ach-count"></em></h2>
+    <div class="ach" id="ach"></div>
+  </section>
+
+  <section class="card c4">
+    <h2>Sesiones de hoy</h2>
+    <div class="sess" id="sess"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const nf = (n, d = 0) => n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
+const hms = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+                   return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0'); };
+// solo toca el DOM si cambia, para no reiniciar animaciones cada segundo
+const cache = {};
+const html = (id, h) => { if (cache[id] !== h) { cache[id] = h; $(id).innerHTML = h; } };
+const text = (id, t) => { if (cache[id] !== t) { cache[id] = t; $(id).textContent = t; } };
+const C = 2 * Math.PI * 120;
+let prev = null, toastT;
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show');
+                    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 5000); }
+
+function message(s) {
+  const left = s.goal - s.today.steps, ses = s.live.session;
+  if (left <= 0) return `¡Objetivo cumplido! 🎉 Llevas ${nf(-left)} pasos de propina.`;
+  // Cadencia según la velocidad actual (ajuste a tus datos: 2,5 km/h≈85, 3,1≈89, 3,5≈94, 4,2≈99 pasos/min).
+  // Antes usaba la media de toda la sesión, que apenas cambiaba al subir la velocidad.
+  const cad = s.live.walking && s.live.speed > 0 ? Math.min(130, Math.max(60, 65 + 8 * s.live.speed)) : 89;
+  const mins = Math.ceil(left / cad);
+  if (s.live.walking) return `Vas genial. Te faltan ${nf(left)} pasos, unos ${mins} min a este ritmo.`;
+  if (s.today.steps === 0) return `Hoy aún no has andado. Súbete: ${mins} min y lo tienes.`;
+  if (left < s.goal * .25) return `¡Casi! Solo ${nf(left)} pasos, unos ${mins} min. No lo dejes ahora.`;
+  return `Te faltan ${nf(left)} pasos, unos ${mins} min. Un ratito más y cae.`;
+}
+
+function buildRoute(cam) {
+  const p = $('rbase'), len = p.getTotalLength(), short = n => n.split(/[- ]/).slice(0, n.startsWith('Saint') ? 2 : 1).join('-');
+  $('rstops').innerHTML = cam.stops.map((st, i) => {
+    const pt = p.getPointAtLength(st.km / cam.total * len), last = i === cam.stops.length - 1;
+    const anchor = i === 0 ? 'start' : last ? 'end' : 'middle', dy = i % 2 ? -16 : 26;
+    return `<circle class="stop" data-km="${st.km}" cx="${pt.x}" cy="${pt.y}" r="6"><title>${st.name} · km ${st.km}</title></circle>
+            <text data-km="${st.km}" x="${pt.x + (i === 0 ? -8 : last ? 8 : 0)}" y="${pt.y + dy}" text-anchor="${anchor}">${last ? 'Santiago' : short(st.name)}</text>`;
+  }).join('');
+  $('rdone').style.strokeDasharray = len;
+  return len;
+}
+let routeLen = 0;
+
+function render(s) {
+  const t = s.today, pct = t.steps / s.goal, now = new Date();
+  $('pill').className = 'pill ' + (s.live.walking ? 'on' : s.live.connected ? 'idle' : '');
+  text('conn', s.live.walking ? 'Andando ahora' : s.live.connected ? 'Cinta conectada, parada' : s.live.ble_off ? 'Bluetooth desconectado' : 'Buscando la cinta…');
+  $('svc').firstChild.textContent = s.live.ble_off ? '🔌 ' : '📴 ';
+  text('svc-t', s.live.ble_off ? 'Conectar cinta' : 'Desconectar cinta');
+  text('date', now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }));
+  text('hello', now.getHours() < 6 ? 'Buenas noches' : now.getHours() < 13 ? 'Buenos días' : now.getHours() < 21 ? 'Buenas tardes' : 'Buenas noches');
+  text('steps', nf(t.steps)); text('goal', nf(s.goal)); text('pct', nf(pct * 100) + ' %');
+  $('ring').style.strokeDashoffset = C * (1 - Math.min(1, pct));
+  text('msg', message(s));
+  text('km', nf(t.dist / 1000, 2)); text('min', nf(Math.round(t.secs / 60))); text('kcal', nf(t.kcal));
+
+  text('rem-t', s.reminder.enabled ? `Aviso a las ${s.reminder.hour}:00 si no has cumplido` : 'Aviso desactivado');
+  const ses = s.live.session;
+  $('live').classList.toggle('walking', s.live.walking);
+  if (s.live.walking) $('live').style.setProperty('--beltdur', (1.6 / s.live.speed).toFixed(2) + 's');
+  text('speed', nf(s.live.speed, 1));
+  text('s-steps', nf(ses.steps)); text('s-km', nf(ses.dist / 1000, 2)); text('s-time', hms(ses.secs));
+  const lv = s.live, conn = lv.connected;
+  $('rc-go').disabled = !conn; $('rc-off').disabled = !conn;
+  $('rc-go').classList.toggle('stop', lv.walking);
+  text('rc-go', lv.walking ? '■ Parar' : '▶ Empezar');
+  $('rc-down').disabled = $('rc-up').disabled = !lv.walking;
+  text('rc-off', lv.asleep ? '⏻ Encender' : '⏻ Apagar del todo');
+  const tgt = lv.walking ? (lv.target || lv.speed) : null;
+  for (const b of $('rc-chips').children) { b.disabled = !lv.walking; b.classList.toggle('sel', tgt !== null && Math.abs(+b.dataset.v - tgt) < .05); }
+  text('s-cad', s.live.walking && ses.secs > 30 ? nf(ses.steps / ses.secs * 60) : '—');
+
+  text('streak', String(s.streak));
+  text('streak-unit', s.streak === 1 ? 'día seguido' : 'días seguidos');
+  $('flame').classList.toggle('off', !s.streak);
+  html('dots', s.week.map(d => `<div class="${d.steps >= s.goal ? 'met' : ''} ${d.today ? 'today' : ''}"><i></i>${d.day}</div>`).join(''));
+  text('streak-sub', pct >= 1 ? `Hoy ya cuenta. Tu mejor racha: ${s.best_streak} días.`
+    : s.streak ? `Cumple hoy para no perderla. Mejor racha: ${s.best_streak} días.`
+    : 'Cumple el objetivo de hoy para encender la racha.');
+
+  const L = s.level;
+  text('lvl-n', String(L.n)); text('lvl-name', L.name);
+  $('lvl-bar').style.width = (L.xp - L.lo) / (L.hi - L.lo) * 100 + '%';
+  text('lvl-xp', `${nf(L.xp)} XP · faltan ${nf(L.hi - L.xp)} para el nivel ${L.n + 1}`);
+
+  text('r-best', nf(s.totals.best_steps)); text('r-speed', nf(s.totals.max_speed, 1)); text('r-total', nf(s.totals.dist / 1000, 1));
+
+  const cam = s.camino, frac = Math.min(1, cam.km / cam.total);
+  if (!routeLen) routeLen = buildRoute(cam);
+  text('cam-sub', `${nf(cam.km, 1)} de ${cam.total} km`);
+  $('rdone').style.strokeDashoffset = routeLen * (1 - frac);
+  const me = $('rbase').getPointAtLength(routeLen * frac);
+  for (const id of ['rme', 'rhalo']) { $(id).setAttribute('cx', me.x); $(id).setAttribute('cy', me.y); }
+  document.querySelectorAll('#rstops [data-km]').forEach(e => e.classList.toggle('ok', +e.dataset.km <= cam.km));
+  html('cam-msg', cam.next ? `Saliste de ${cam.prev}. Próxima parada: <b>${cam.next.name}</b>, a ${nf(cam.next.left, 1)} km.`
+                           : '⛪ ¡Has llegado a Santiago de Compostela!');
+
+  const wmax = Math.max(s.goal, ...s.week.map(d => d.steps)) * 1.08;
+  html('week', `<div class="goal" style="bottom:${s.goal / wmax * (170 - 18 - 23) + 23}px"><span>objetivo</span></div>` + s.week.map(d =>
+    `<div class="col ${d.today ? 'today' : ''}" title="${nf(d.steps)} pasos · ${nf(d.dist / 1000, 2)} km">
+       <span class="val">${d.steps ? nf(d.steps) : ''}</span>
+       <div class="b ${d.steps >= s.goal ? 'met' : d.today ? 'now' : ''}" style="height:${d.steps / wmax * 100}%"></div>
+       <span class="lab">${d.day}</span></div>`).join(''));
+  const hmax = Math.max(500, ...s.hourly), hnow = now.getHours();
+  html('hours', s.hourly.map((v, h) => `<div class="col" title="${h}:00 · ${nf(v)} pasos">
+       <div class="b ${h === hnow ? 'now' : v ? 'met' : ''}" style="height:${v / hmax * 100}%"></div>
+       <span class="lab">${h % 3 ? '' : h + 'h'}</span></div>`).join(''));
+
+  const on = s.achievements.filter(a => a.ts);
+  text('ach-count', `${on.length} de ${s.achievements.length}`);
+  html('ach', s.achievements.map(a => `<div class="a ${a.ts ? 'on' : ''}" title="${a.ts ? 'Conseguido el ' + a.ts : 'Bloqueado'}">
+      <div class="medal">${a.icon}</div><b>${a.name}</b><span>${a.desc}</span></div>`).join(''));
+
+  html('sess', s.sessions.length ? s.sessions.map(x => `<div class="row"><time>${x.start}</time>
+      <div><b>${nf(x.steps)}</b> pasos</div><div><b>${nf(x.dist / 1000, 2)}</b> km</div><div><b>${hms(x.secs)}</b></div></div>`).join('')
+    : '<p class="empty">Todavía ninguna. ¡A por la primera!</p>');
+
+  renderCal(s);
+
+  if (prev) {
+    const had = new Set(prev.achievements.filter(a => a.ts).map(a => a.id));
+    const fresh = on.filter(a => !had.has(a.id));
+    if (fresh.length) { toast(`${fresh[0].icon} Logro desbloqueado: ${fresh[0].name}`); confetti(); }
+    if (prev.today.steps < prev.goal && t.steps >= s.goal) { toast('🎉 ¡Objetivo del día cumplido!'); confetti(); }
+    else if (L.n > prev.level.n) { toast(`⬆️ ¡Nivel ${L.n}: ${L.name}!`); confetti(); }
+  }
+  prev = s;
+}
+
+// ── calendario mes / año ──
+const cal = { mode: 'm', y: new Date().getFullYear(), m: new Date().getMonth() };
+const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const kfmt = n => n >= 1000 ? nf(n / 1000, 1) + 'k' : nf(n);
+
+function dayInfo(s, y, m, d) {
+  const key = iso(y, m, d), todayKey = (n => iso(n.getFullYear(), n.getMonth(), n.getDate()))(new Date());
+  const first = Object.keys(s.history).sort()[0] || todayKey;
+  const [steps, dist] = s.history[key] || [0, 0];
+  const cls = key > todayKey || key < first ? 'off' : steps >= s.goal ? 'd-met' : steps > 0 ? 'd-part' : 'd-none';
+  const label = new Date(y, m, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  const tip = cls === 'off' ? label : `${label} · ${steps ? nf(steps) + ' pasos · ' + nf(dist / 1000, 2) + ' km' : 'no anduviste'}`;
+  return { key, steps, dist, cls, tip, today: key === todayKey, counted: cls !== 'off' };
+}
+
+function summary(s, list) {
+  const c = list.filter(x => x.counted), walked = c.filter(x => x.steps > 0), met = c.filter(x => x.steps >= s.goal);
+  const km = walked.reduce((a, x) => a + x.dist, 0) / 1000;
+  return c.length ? `${walked.length} de ${c.length} días andados · ${met.length} cumplidos · ${nf(km, 1)} km` : 'sin datos';
+}
+
+function renderCal(s) {
+  if (!s || !s.history) return;
+  const now = new Date(), first = Object.keys(s.history).sort()[0];
+  const fy = first ? +first.slice(0, 4) : now.getFullYear(), fm = first ? +first.slice(5, 7) - 1 : now.getMonth();
+  $('cal-m').classList.toggle('sel', cal.mode === 'm'); $('cal-y').classList.toggle('sel', cal.mode === 'y');
+  const lead = (y, m) => (new Date(y, m, 1).getDay() + 6) % 7;  // huecos antes del día 1 (semana empieza en lunes)
+  const ndays = (y, m) => new Date(y, m + 1, 0).getDate();
+  if (cal.mode === 'm') {
+    const { y, m } = cal, days = Array.from({ length: ndays(y, m) }, (_, i) => dayInfo(s, y, m, i + 1));
+    text('cal-title', `${MES[m]} ${y}`);
+    $('cal-prev').disabled = y * 12 + m <= fy * 12 + fm;
+    $('cal-next').disabled = y * 12 + m >= now.getFullYear() * 12 + now.getMonth();
+    text('cal-sub', summary(s, days));
+    html('cal', '<div class="month">' + 'LMXJVSD'.split('').map(w => `<div class="wd">${w}</div>`).join('')
+      + '<div class="c blank"></div>'.repeat(lead(y, m))
+      + days.map((x, i) => `<div class="c ${x.cls} ${x.today ? 'today' : ''}" title="${x.tip}"><span class="n">${i + 1}</span>
+          <span class="v">${x.cls === 'd-met' ? '✓ ' + kfmt(x.steps) : x.cls === 'd-part' ? kfmt(x.steps) : ''}</span>
+          ${x.cls === 'd-part' ? `<i class="fill" style="width:${Math.min(100, x.steps / s.goal * 100)}%"></i>` : ''}</div>`).join('')
+      + '</div>');
+  } else {
+    const y = cal.y, all = [];
+    text('cal-title', String(y));
+    $('cal-prev').disabled = y <= fy; $('cal-next').disabled = y >= now.getFullYear();
+    const months = MES.map((name, m) => {
+      const days = Array.from({ length: ndays(y, m) }, (_, i) => dayInfo(s, y, m, i + 1));
+      all.push(...days);
+      const met = days.filter(x => x.counted && x.steps >= s.goal).length;
+      return `<div><h3>${name.slice(0, 3)}${met ? `<em>${met} ✓</em>` : ''}</h3><div class="mini">`
+        + '<i class="blank"></i>'.repeat(lead(y, m))
+        + days.map(x => `<i class="${x.cls} ${x.today ? 'today' : ''}" title="${x.tip}"></i>`).join('') + '</div></div>';
+    });
+    text('cal-sub', summary(s, all));
+    html('cal', '<div class="year">' + months.join('') + '</div>');
+  }
+}
+$('cal-m').onclick = () => { cal.mode = 'm'; renderCal(prev); };
+$('cal-y').onclick = () => { cal.mode = 'y'; renderCal(prev); };
+$('cal-prev').onclick = () => { if (cal.mode === 'y') cal.y--; else if (--cal.m < 0) { cal.m = 11; cal.y--; } renderCal(prev); };
+$('cal-next').onclick = () => { if (cal.mode === 'y') cal.y++; else if (++cal.m > 11) { cal.m = 0; cal.y++; } renderCal(prev); };
+
+$('rem').onclick = async () => {
+  const r = prev ? prev.reminder : { enabled: true, hour: 18 };
+  const v = prompt('Si a esta hora no has cumplido el objetivo, te aviso una vez.\n¿A qué hora? (0-22, o escribe "no" para desactivarlo)', r.enabled ? r.hour : 'no');
+  if (v === null) return;
+  const h = parseInt(v, 10);
+  await fetch('/api/reminder', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(isNaN(h) ? { enabled: false } : { enabled: true, hour: h }) });
+};
+
+async function control(action, extra) {
+  try {
+    const r = await fetch('/api/control', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, ...extra }) });
+    const j = await r.json();
+    if (!r.ok) toast('⚠️ ' + j.error);
+    else if (j.target && action !== 'start') toast(`Velocidad: ${nf(j.target, 1)} km/h`);
+  } catch (e) { toast('⚠️ No se pudo enviar la orden'); }
+}
+for (const v of [2, 2.5, 3, 3.5, 4]) {
+  const b = document.createElement('button'); b.className = 'rb chip'; b.dataset.v = v; b.textContent = nf(v, 1);
+  b.onclick = () => control('speed', { speed: v }); $('rc-chips').append(b);
+}
+$('rc-down').onclick = () => control('down');
+$('rc-up').onclick = () => control('up');
+$('rc-go').onclick = () => control(prev && prev.live.walking ? 'stop' : 'start');
+$('rc-off').onclick = () => control(prev && prev.live.asleep ? 'wake' : 'sleep');
+
+$('svc').onclick = async () => {
+  const on = !!(prev && prev.live.ble_off);
+  if (!on && prev && prev.live.walking && !confirm('La cinta está en marcha. ¿Desconectar igualmente?')) return;
+  try {
+    const r = await fetch('/api/service', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on }) });
+    if (!r.ok) throw 0;
+    toast(on ? '🔌 Buscando la cinta…' : '📴 Bluetooth desconectado: no se reconectará hasta que pulses Conectar');
+  } catch (e) { toast('⚠️ No se pudo cambiar'); }
+};
+
+$('goal').onclick = async () => {
+  const v = parseInt(prompt('Objetivo de pasos al día:', prev ? prev.goal : 8000), 10);
+  if (v) await fetch('/api/goal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ goal: v }) });
+};
+
+function confetti() {
+  const cv = $('fx'), cx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#c8ff4d', '#4dffb8', '#5cc8ff', '#ff8a3d', '#a08cff', '#fff'];
+  const ps = Array.from({ length: 180 }, () => ({ x: innerWidth / 2, y: innerHeight * .35, vx: (Math.random() - .5) * 18,
+    vy: Math.random() * -15 - 3, s: Math.random() * 7 + 4, c: cols[Math.random() * cols.length | 0], r: Math.random() * 6 }));
+  let n = 0;
+  (function tick() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += .2;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6); cx.restore(); });
+    if (++n < 160) requestAnimationFrame(tick); else cx.clearRect(0, 0, cv.width, cv.height);
+  })();
+}
+
+if (location.search.includes('static')) {  // una sola lectura, para capturas
+  fetch('/api/state').then(r => r.json()).then(render);
+} else {
+  const es = new EventSource('/api/stream');
+  es.onmessage = e => render(JSON.parse(e.data));
+  es.onerror = () => { $('pill').className = 'pill'; text('conn', 'Servidor desconectado, reintentando…'); };
+}
+</script>
+</body>
+</html>
