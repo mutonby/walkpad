@@ -1,10 +1,10 @@
-# Datos y registros personales
+# Personal data and logs
 *.db
 *.db-journal
 *.log
 *.bak*
 
-# La app se genera con make-app.sh (lleva rutas de cada máquina)
+# The app is built by make-app.sh (it contains machine-specific paths)
 WalkPad.app/
 
 .DS_Store

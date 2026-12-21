@@ -1,43 +1,60 @@
 # WalkPad 🚶
 
-Panel gamificado para la **cinta de andar KingSmith WalkingPad Z1** en macOS.
-Lee los pasos, la distancia y la velocidad de la cinta por Bluetooth, guarda tu
-historial en local y lo muestra en un panel web con objetivos, rachas, niveles,
-logros y un Camino de Santiago virtual. También sirve de mando a distancia para
-la cinta.
+A gamified dashboard for the **KingSmith WalkingPad Z1** under-desk treadmill, on macOS.
+It reads steps, distance and speed from the treadmill over Bluetooth, keeps your
+history locally and shows it in a web dashboard with daily goals, streaks, levels,
+achievements and a virtual Camino de Santiago. It also works as a remote control for
+the treadmill.
 
-Todo funciona en tu Mac: sin cuentas, sin nube y sin la app oficial.
+Everything runs on your Mac: no accounts, no cloud, no official app.
 
-## Qué hace
+## Features
 
-- **Datos en vivo:** velocidad, pasos, distancia, calorías y tiempo de la sesión,
-  actualizados cada segundo.
-- **Mando:** empezar, pausar, parar, subir o bajar la velocidad (de 0,5 en 0,5 km/h,
-  entre 1 y 6 km/h) y apagar o encender la cinta desde el navegador.
-- **Objetivo diario de pasos** (8.000 por defecto), con **rachas** de días cumplidos.
-- **Niveles y XP:** de *Paseante* a *Leyenda*.
-- **Logros:** 10K en un día, primer kilómetro, una hora seguida, madrugador, maratón
-  acumulada…
-- **Camino de Santiago:** los kilómetros acumulados avanzan por el Camino Francés
-  (770 km), de Saint-Jean-Pied-de-Port a Santiago.
-- **Historial:** gráfica de la semana, pasos por hora de hoy, sesiones del día y
-  calendario por mes y por año.
-- **Recordatorio:** una notificación de macOS por la tarde si aún no has cumplido el
-  objetivo, solo si estás delante del Mac.
-- **Se abre solo:** cuando la cinta se conecta o empiezas a andar, el panel se abre
-  en el navegador si no lo tenías ya abierto.
+- **Live data:** speed, steps, distance, calories and session time, updated every second.
+- **Remote control:** start, pause, stop, speed up or down (0.5 km/h steps, 1–6 km/h)
+  and turn the treadmill fully off or on from the browser.
+- **Daily step goal** (8,000 by default) with **streaks** of days you hit it.
+- **Levels and XP:** from *Stroller* to *Legend*.
+- **Achievements:** 10K in a day, first kilometre, a full hour, early bird, a marathon
+  in total…
+- **Camino de Santiago:** your total kilometres move you along the Camino Francés
+  (770 km), from Saint-Jean-Pied-de-Port to Santiago.
+- **History:** last 7 days, today by hour, today's sessions, and a month/year calendar.
+- **Reminder:** one macOS notification in the evening if you haven't hit your goal yet,
+  only when you're actually at the Mac.
+- **Opens by itself:** when the treadmill connects or you start walking, the dashboard
+  opens in your browser unless it's already open.
+- **English or Spanish:** follows your macOS language.
 
-## Requisitos
+## Compatible treadmills
 
-- macOS con Bluetooth.
-- [uv](https://docs.astral.sh/uv/) (`brew install uv`). Instala Python y las
-  dependencias ([bleak](https://github.com/hbldh/bleak) y
-  [aiohttp](https://docs.aiohttp.org/)) la primera vez que se ejecuta.
-- Una KingSmith WalkingPad Z1. Otras cintas que hablen **FTMS** (Fitness Machine
-  Service) deberían mostrar los datos; el mando y el apagado usan el canal propio de
-  KingSmith y puede que no funcionen en otros modelos.
+WalkPad talks to the treadmill using **Bluetooth FTMS** (Fitness Machine Service) plus
+KingSmith's own unlock handshake. Your treadmill's **Bluetooth name** tells you which
+protocol it uses: look it up with any Bluetooth LE scanner app (e.g. LightBlue) while
+the treadmill is on.
 
-## Uso rápido
+| Model | Bluetooth name | Status |
+|---|---|---|
+| WalkingPad Z1 (KS-Z1E) | `KS-HD-Z1E` | ✅ Tested daily: data, remote control and power on/off |
+| WalkingPad Z1 (KS-Z1D) | `KS-HD-Z1D` | 🟡 Should work: same family and protocol, confirmed working with this protocol by [other projects](https://github.com/mcdax/hass-walkingpad). Not tested with WalkPad |
+| Other `KS-HD-*` models | `KS-HD-…` | 🟡 Likely: same family |
+| Other KingSmith FTMS models (R3 `KS-AP-…`, MC21 `KS-MC21-…`, `KS-SMC21C-…`, `ZP-ZEALR1-…`) | — | 🟠 Untested. Live data will probably work; the remote may not |
+| Non-KingSmith FTMS treadmills | — | 🟠 Untested. Speed, distance, time and calories may work; steps (a KingSmith extension) and the remote won't |
+| WalkingPad A1, A1 Pro, C1, C2, R1, R1 Pro, P1 | usually `WalkingPad` | ❌ Not supported: they use KingSmith's older WiLink protocol. See [ph4-walkingpad](https://github.com/ph4r05/ph4-walkingpad) |
+
+If you try it on a model that isn't listed as tested, please open an issue saying how
+it went.
+
+## Requirements
+
+- macOS with Bluetooth.
+- [uv](https://docs.astral.sh/uv/) (`brew install uv`). On first run it installs Python
+  and the dependencies ([bleak](https://github.com/hbldh/bleak) and
+  [aiohttp](https://docs.aiohttp.org/)).
+- A compatible treadmill (see above). Close the KS Fit app first: the treadmill only
+  accepts one Bluetooth controller at a time.
+
+## Quick start
 
 ```sh
 git clone https://github.com/mutonby/walkpad.git
@@ -45,94 +62,110 @@ cd walkpad
 uv run server.py
 ```
 
-Abre <http://localhost:8766> y enciende la cinta. Se conecta sola en unos segundos.
-La primera vez, macOS pedirá permiso de Bluetooth para la Terminal.
+Open <http://localhost:8766> and switch the treadmill on. It connects by itself within a
+few seconds. The first time, macOS will ask for Bluetooth permission for your terminal.
 
-## Dejarlo siempre en marcha
+### Options
 
-Para que funcione en segundo plano sin una terminal abierta:
+| Variable | Default | What it does |
+|---|---|---|
+| `WALKPAD_LANG` | macOS language | `en` or `es` |
+| `WALKPAD_PORT` | `8766` | Dashboard port |
+
+```sh
+WALKPAD_LANG=en uv run server.py
+```
+
+## Keep it always running
+
+To run it in the background without a terminal window:
 
 ```sh
 ./make-app.sh
 open WalkPad.app
 ```
 
-`make-app.sh` crea `WalkPad.app`, una app sin ventana ni icono en el Dock que
-arranca el servidor y lo relanza si se cae. Ábrela una vez, acepta el permiso de
-Bluetooth y añádela a **Ajustes del Sistema → General → Ítems de inicio** para que
-arranque con el Mac. Si mueves la carpeta, vuelve a ejecutar `./make-app.sh`.
+`make-app.sh` builds `WalkPad.app`, a windowless app (no Dock icon) that starts the
+server and relaunches it if it crashes. Open it once, allow Bluetooth access, and add
+it to **System Settings → General → Login Items** so it starts with your Mac. If you
+move the folder, run `./make-app.sh` again.
 
-Los registros van a `walkpad.log`.
+Logs go to `walkpad.log`.
 
-## Cómo funciona
+## How it works
 
 ```
-Cinta (BLE)  ⇄  server.py  ⇄  walkpad.db (SQLite)
-                    │
-                    └── http://localhost:8766  →  index.html (panel)
+Treadmill (BLE)  ⇄  server.py  ⇄  walkpad.db (SQLite)
+                        │
+                        └── http://localhost:8766  →  index.html (dashboard)
 ```
 
-**`server.py`** es un único archivo de Python (asyncio) que hace tres cosas a la vez:
+**`server.py`** is a single Python file (asyncio) doing three things at once:
 
-1. **Bluetooth** (`ble_loop`). Busca la cinta por nombre (`KS-HD-Z1E`) o por el
-   servicio FTMS, se conecta y se suscribe a sus notificaciones:
-   - *Treadmill Data* (`0x2ACD`): velocidad, distancia, calorías y tiempo. Los pasos
-     vienen en el bit 13 de las flags, una extensión de KingSmith que no está en el
-     estándar.
-   - *Fitness Machine Control Point* (`0x2AD9`): las órdenes de empezar, parar y
-     cambiar de velocidad.
-   - El **canal propio de KingSmith** (UUID `24e2521c-…`). Sin un "saludo" de
-     desbloqueo por este canal, la cinta rechaza todo el control FTMS. El código del
-     saludo sale de las cuatro últimas letras del nombre Bluetooth, más uno. Por este
-     canal también se lee y se cambia el modo (manual o en reposo), que es como se
-     apaga y se enciende.
-2. **Almacenamiento.** La cinta envía contadores acumulados de la sesión. El servidor
-   calcula la diferencia con la muestra anterior y la suma en la tabla `minutes`
-   (una fila por minuto). Si los contadores bajan, la cinta se ha reiniciado y empieza
-   una sesión nueva en `sessions`. Si el servidor se reinicia a mitad de sesión,
-   continúa donde lo dejó (hasta 12 horas). Los logros y los ajustes van en
-   `achievements` y `meta`.
-3. **Servidor web** (aiohttp, solo en `127.0.0.1`). Sirve el panel y una API:
+1. **Bluetooth** (`ble_loop`). It looks for the treadmill by name (`KS-HD-…`) or by the
+   FTMS service, connects, and subscribes to:
+   - *Treadmill Data* (`0x2ACD`): speed, distance, calories and time. Steps come in
+     flag bit 13, a KingSmith extension that isn't part of the standard.
+   - *Fitness Machine Control Point* (`0x2AD9`): start, stop and speed commands.
+   - **KingSmith's own channel** (UUID `24e2521c-…`). Without an unlock handshake on
+     this channel the treadmill rejects all FTMS control. The handshake code is the
+     last four characters of the treadmill's Bluetooth name, plus one. This channel is
+     also used to read and change the mode (manual or standby), which is how WalkPad
+     turns the treadmill off and on.
+2. **Storage.** The treadmill sends cumulative session counters. The server works out
+   the difference from the previous sample and adds it to the `minutes` table (one row
+   per minute). If the counters go down, the treadmill has reset and a new row starts
+   in `sessions`. If the server restarts mid-session it picks up where it left off (for
+   up to 12 hours). Achievements and settings live in `achievements` and `meta`.
+3. **Web server** (aiohttp, `127.0.0.1` only). It serves the dashboard and an API:
 
-   | Ruta | Qué hace |
+   | Route | What it does |
    |---|---|
-   | `GET /api/state` | Estado completo: hoy, semana, historial, niveles, logros… |
-   | `GET /api/stream` | Lo mismo por Server-Sent Events, cada segundo |
-   | `POST /api/goal` | Cambia el objetivo diario (`{"goal": 10000}`) |
-   | `POST /api/reminder` | Configura el recordatorio (`{"enabled": true, "hour": 18}`) |
-   | `POST /api/control` | Mando: `start`, `pause`, `stop`, `speed`, `up`, `down`, `sleep`, `wake` |
-   | `POST /api/service` | Activa o desactiva el Bluetooth (`{"on": false}`) |
+   | `GET /api/state` | Full state: today, week, history, level, achievements… |
+   | `GET /api/stream` | The same as Server-Sent Events, every second |
+   | `POST /api/goal` | Changes the daily goal (`{"goal": 10000}`) |
+   | `POST /api/reminder` | Sets the reminder (`{"enabled": true, "hour": 18}`) |
+   | `POST /api/control` | Remote: `start`, `pause`, `stop`, `speed`, `up`, `down`, `sleep`, `wake` |
+   | `POST /api/service` | Turns Bluetooth on or off (`{"on": false}`) |
 
-   `/api/control` y `/api/service` solo aceptan peticiones JSON del propio panel
-   (comprueban la cabecera `Origin`), para que ninguna otra web abierta en el
-   navegador pueda mover la cinta.
+   `/api/control` and `/api/service` only accept JSON requests from the dashboard
+   itself (they check the `Origin` header), so no other website open in your browser
+   can move the treadmill.
 
-**`index.html`** es el panel: HTML, CSS y JavaScript sin dependencias ni build. Se
-suscribe a `/api/stream` y redibuja con cada actualización.
+**`index.html`** is the dashboard: plain HTML, CSS and JavaScript, with no dependencies
+and no build step. It subscribes to `/api/stream` and redraws on every update.
 
-### Detalles y trucos de macOS
+### macOS details and workarounds
 
-- **Apagado de verdad.** Conectarse por Bluetooth despierta la cinta con un pitido.
-  Si la apagaste desde el panel, el servidor no se reconecta mientras no estés delante
-  del Mac, y si la conexión la despierta, la vuelve a apagar.
-- **Bluetooth colgado.** CoreBluetooth a veces se queda bloqueado, sobre todo al
-  despertar el Mac, o retiene la cinta sin pasársela a la app. Un *watchdog* lo
-  detecta y reinicia el proceso; `WalkPad.app` lo relanza a los cinco segundos.
-- **Inactividad.** El recordatorio y la reconexión miran cuánto tiempo lleva el Mac
-  sin teclado ni ratón (`ioreg`), para no molestar cuando no estás.
+- **Truly off.** Connecting over Bluetooth wakes the treadmill up with a beep. If you
+  turned it off from the dashboard, the server won't reconnect while you're away from
+  the Mac, and if a connection wakes it up, it turns it off again.
+- **Stuck Bluetooth.** CoreBluetooth sometimes hangs, especially after the Mac wakes
+  up, or holds on to the treadmill without handing it to the app. A watchdog notices
+  and restarts the process; `WalkPad.app` relaunches it five seconds later.
+- **Idle time.** The reminder and the reconnection logic check how long the Mac has
+  gone without keyboard or mouse input (`ioreg`), so they don't bother you when you're
+  not there.
 
-## Privacidad
+## Privacy
 
-Tus datos se quedan en `walkpad.db`, en la carpeta del proyecto. El servidor solo
-escucha en `127.0.0.1` y no hace ninguna conexión a internet. `walkpad.db` y
-`walkpad.log` están en `.gitignore`.
+Your data stays in `walkpad.db`, in the project folder. The server only listens on
+`127.0.0.1` and makes no internet connections. `walkpad.db` and `walkpad.log` are in
+`.gitignore`.
 
-## Aviso
+## Disclaimer
 
-Proyecto personal, sin relación con KingSmith. El control de la cinta usa un
-protocolo obtenido por ingeniería inversa: úsalo bajo tu responsabilidad y no te
-fíes de él para parar la cinta en una emergencia; para eso está el botón físico.
+A personal project, not affiliated with KingSmith. The treadmill control uses a
+reverse-engineered protocol: use it at your own risk, and don't rely on it to stop the
+treadmill in an emergency; that's what the physical button is for.
 
-## Licencia
+## Related projects
+
+- [mcdax/hass-walkingpad](https://github.com/mcdax/hass-walkingpad): Home Assistant
+  integration for FTMS and WiLink WalkingPads.
+- [ph4r05/ph4-walkingpad](https://github.com/ph4r05/ph4-walkingpad): Python controller
+  for the older WiLink models.
+
+## License
 
 [MIT](LICENSE)

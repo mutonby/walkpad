@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -68,7 +68,7 @@
   .stat b { display: block; font: 800 24px/1.15 var(--round); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
   .stat span { font-size: 12px; color: var(--dim); }
 
-  /* ── en directo ── */
+  /* ── live ── */
   .live { display: flex; flex-direction: column; overflow: hidden; }
   .live.walking { border-color: rgba(200,255,77,.4); box-shadow: 0 0 60px -20px rgba(200,255,77,.5); }
   .speed { font-size: 84px; line-height: .95; }
@@ -96,7 +96,7 @@
   .rb.off { height: 38px; font-size: 13px; font-weight: 700; color: var(--dim); border-radius: 12px; }
   .live-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: auto; }
 
-  /* ── racha / nivel / récords ── */
+  /* ── streak / level / records ── */
   .streak { display: flex; align-items: center; gap: 14px; }
   .flame { font-size: 46px; filter: drop-shadow(0 0 18px rgba(255,138,61,.6)); }
   .flame.off { filter: grayscale(1) opacity(.4); }
@@ -139,7 +139,7 @@
   .cam-msg { font: 600 16px var(--round); margin-top: 6px; }
   .cam-msg b { color: var(--orange); }
 
-  /* ── gráficas ── */
+  /* ── charts ── */
   .chart { position: relative; height: 170px; display: flex; align-items: flex-end; gap: 10px; padding-top: 18px; }
   .chart .goal { position: absolute; left: 0; right: 0; border-top: 1.5px dashed rgba(200,255,77,.45); pointer-events: none; }
   .chart .goal span { position: absolute; right: 0; top: -17px; font-size: 11px; color: var(--lime); font-weight: 600; }
@@ -156,7 +156,7 @@
   .hours .b.now { background: var(--lime); }
   .hours .lab { font-size: 11px; font-weight: 500; }
 
-  /* ── logros ── */
+  /* ── achievements ── */
   .ach { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 8px; }
   .a { text-align: center; }
   .medal { width: 62px; height: 62px; margin: 0 auto 8px; border-radius: 50%; display: grid; place-content: center; font-size: 27px;
@@ -167,7 +167,7 @@
   .a.on b { color: var(--ink); }
   .a span { font-size: 11px; color: var(--faint); line-height: 1.25; display: block; margin-top: 2px; }
 
-  /* ── calendario mes / año ── */
+  /* ── month / year calendar ── */
   .cal-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
   .seg { display: inline-flex; background: rgba(0,0,0,.3); border: 1px solid var(--edge); border-radius: 12px; padding: 3px; }
   .seg button, .cal-nav button { font: 700 13px var(--round); color: var(--dim); background: none; border: 0; cursor: pointer; }
@@ -233,9 +233,9 @@
       <div><h1>WalkPad</h1><p id="date"></p></div>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
-    <button class="pill" id="rem" style="cursor:pointer;font-family:inherit" title="Cambiar los recordatorios">🔔 <span id="rem-t">Avisos</span></button>
-    <button class="pill" id="svc" style="cursor:pointer;font-family:inherit" title="Conectar o desconectar el Bluetooth de la cinta">📴 <span id="svc-t">Desconectar</span></button>
-    <div class="pill" id="pill"><i class="dot"></i><span id="conn">Conectando…</span></div>
+    <button class="pill" id="rem" style="cursor:pointer;font-family:inherit" data-tt="remTitle">🔔 <span id="rem-t" data-t="remDefault"></span></button>
+    <button class="pill" id="svc" style="cursor:pointer;font-family:inherit" data-tt="svcTitle">📴 <span id="svc-t" data-t="svcDefault"></span></button>
+    <div class="pill" id="pill"><i class="dot"></i><span id="conn" data-t="connecting"></span></div>
     </div>
   </header>
 
@@ -248,7 +248,7 @@
       </svg>
       <div class="mid">
         <div class="big num" id="steps">0</div>
-        <div class="lbl">pasos de <button class="goal-btn" id="goal" title="Cambiar objetivo">8.000</button></div>
+        <div class="lbl"><span data-t="stepsOf"></span> <button class="goal-btn" id="goal" data-tt="goalTitle">8000</button></div>
         <div class="pct" id="pct">0 %</div>
       </div>
     </div>
@@ -259,64 +259,64 @@
       </div>
       <div class="stats">
         <div class="stat"><b id="km">0</b><span>km</span></div>
-        <div class="stat"><b id="min">0</b><span>min activos</span></div>
+        <div class="stat"><b id="min">0</b><span data-t="activeMin"></span></div>
         <div class="stat"><b id="kcal">0</b><span>kcal</span></div>
       </div>
     </div>
   </section>
 
   <section class="card live c4" id="live">
-    <h2>En directo</h2>
-    <div class="speed num"><span id="speed">0,0</span> <small>km/h</small></div>
+    <h2 data-t="live"></h2>
+    <div class="speed num"><span id="speed">0</span> <small>km/h</small></div>
     <div class="belt"><i></i></div>
     <div class="live-grid">
-      <div class="stat"><b id="s-steps">0</b><span>pasos sesión</span></div>
-      <div class="stat"><b id="s-km">0</b><span>km sesión</span></div>
-      <div class="stat"><b id="s-time">0:00</b><span>tiempo</span></div>
-      <div class="stat"><b id="s-cad">—</b><span>pasos/min</span></div>
+      <div class="stat"><b id="s-steps">0</b><span data-t="sesSteps"></span></div>
+      <div class="stat"><b id="s-km">0</b><span data-t="sesKm"></span></div>
+      <div class="stat"><b id="s-time">0:00</b><span data-t="time"></span></div>
+      <div class="stat"><b id="s-cad">—</b><span data-t="cadence"></span></div>
     </div>
     <div class="remote" id="remote">
       <div class="row">
-        <button class="rb" id="rc-down" title="Bajar 0,5 km/h">−</button>
-        <button class="rb go" id="rc-go">▶ Empezar</button>
-        <button class="rb" id="rc-up" title="Subir 0,5 km/h">+</button>
+        <button class="rb" id="rc-down" data-tt="slower">−</button>
+        <button class="rb go" id="rc-go" data-t="start"></button>
+        <button class="rb" id="rc-up" data-tt="faster">+</button>
       </div>
       <div class="chips" id="rc-chips"></div>
-      <button class="rb off" id="rc-off">⏻ Apagar del todo</button>
+      <button class="rb off" id="rc-off" data-t="off"></button>
     </div>
   </section>
 
   <section class="card c4">
-    <h2>Racha</h2>
+    <h2 data-t="streak"></h2>
     <div class="streak">
       <div class="flame" id="flame">🔥</div>
-      <div><b class="num" id="streak">0</b><span id="streak-unit">días seguidos</span></div>
+      <div><b class="num" id="streak">0</b><span id="streak-unit"></span></div>
     </div>
     <div class="dots" id="dots"></div>
     <p class="sub" id="streak-sub"></p>
   </section>
 
   <section class="card c4">
-    <h2>Nivel</h2>
+    <h2 data-t="level"></h2>
     <div class="lvl">
       <div class="badge" id="lvl-n">1</div>
-      <div><small>Rango</small><b id="lvl-name">Paseante</b></div>
+      <div><small data-t="rank"></small><b id="lvl-name"></b></div>
     </div>
     <div class="prog"><i id="lvl-bar" style="width:0"></i></div>
     <p class="sub" id="lvl-xp"></p>
   </section>
 
   <section class="card c4">
-    <h2>Récords</h2>
+    <h2 data-t="records"></h2>
     <div class="rec">
-      <div><i class="ic">🏆</i><p><b id="r-best">0</b><span>pasos en tu mejor día</span></p></div>
-      <div><i class="ic">⚡</i><p><b id="r-speed">0</b><span>km/h de velocidad máxima</span></p></div>
-      <div><i class="ic">🌍</i><p><b id="r-total">0</b><span>km acumulados</span></p></div>
+      <div><i class="ic">🏆</i><p><b id="r-best">0</b><span data-t="bestDay"></span></p></div>
+      <div><i class="ic">⚡</i><p><b id="r-speed">0</b><span data-t="topSpeed"></span></p></div>
+      <div><i class="ic">🌍</i><p><b id="r-total">0</b><span data-t="totalKm"></span></p></div>
     </div>
   </section>
 
   <section class="card c12">
-    <h2>Tu Camino de Santiago <em id="cam-sub"></em></h2>
+    <h2><span data-t="camino"></span> <em id="cam-sub"></em></h2>
     <div class="route-wrap">
       <svg class="route" viewBox="0 0 1000 170" id="route">
         <defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#ffc93d"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs>
@@ -330,47 +330,145 @@
   </section>
 
   <section class="card c5">
-    <h2>Últimos 7 días</h2>
+    <h2 data-t="last7"></h2>
     <div class="chart" id="week"></div>
   </section>
 
   <section class="card c7">
-    <h2>Hoy por horas <em>pasos</em></h2>
+    <h2><span data-t="hourly"></span> <em data-t="stepsWord"></em></h2>
     <div class="chart hours" id="hours"></div>
   </section>
 
   <section class="card c12">
-    <h2>Calendario <em id="cal-sub"></em></h2>
+    <h2><span data-t="calendar"></span> <em id="cal-sub"></em></h2>
     <div class="cal-bar">
-      <div class="seg"><button id="cal-m" class="sel">Mes</button><button id="cal-y">Año</button></div>
-      <div class="cal-nav"><button id="cal-prev" title="Anterior">‹</button><b id="cal-title"></b><button id="cal-next" title="Siguiente">›</button></div>
+      <div class="seg"><button id="cal-m" class="sel" data-t="month"></button><button id="cal-y" data-t="year"></button></div>
+      <div class="cal-nav"><button id="cal-prev" data-tt="prev">‹</button><b id="cal-title"></b><button id="cal-next" data-tt="next">›</button></div>
     </div>
     <div id="cal"></div>
     <div class="cal-legend">
-      <span><i class="d-met"></i>Objetivo cumplido</span>
-      <span><i class="d-part"></i>Anduve, sin llegar</span>
-      <span><i class="d-none"></i>No anduve</span>
+      <span><i class="d-met"></i><span data-t="legMet"></span></span>
+      <span><i class="d-part"></i><span data-t="legPart"></span></span>
+      <span><i class="d-none"></i><span data-t="legNone"></span></span>
     </div>
   </section>
 
   <section class="card c8">
-    <h2>Logros <em id="ach-count"></em></h2>
+    <h2><span data-t="achievements"></span> <em id="ach-count"></em></h2>
     <div class="ach" id="ach"></div>
   </section>
 
   <section class="card c4">
-    <h2>Sesiones de hoy</h2>
+    <h2 data-t="todaySessions"></h2>
     <div class="sess" id="sess"></div>
   </section>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
+// Language comes from the server (macOS language, or WALKPAD_LANG=en|es), via <html lang>.
+const LANG = document.documentElement.lang === 'es' ? 'es' : 'en';
+const LOCALE = LANG === 'es' ? 'es-ES' : 'en-US';
+const STRINGS = {
+  en: {
+    remTitle: 'Change reminders', remDefault: 'Reminders',
+    svcTitle: 'Connect or disconnect the treadmill’s Bluetooth', svcDefault: 'Disconnect',
+    connecting: 'Connecting…', stepsOf: 'steps of', goalTitle: 'Change goal', activeMin: 'active min',
+    live: 'Live', sesSteps: 'session steps', sesKm: 'session km', time: 'time', cadence: 'steps/min',
+    slower: 'Down 0.5 km/h', faster: 'Up 0.5 km/h', start: '▶ Start', stop: '■ Stop',
+    off: '⏻ Turn off', on: '⏻ Turn on',
+    streak: 'Streak', level: 'Level', rank: 'Rank', records: 'Records',
+    bestDay: 'steps on your best day', topSpeed: 'km/h top speed', totalKm: 'km in total',
+    camino: 'Your Camino de Santiago', last7: 'Last 7 days', hourly: 'Today by hour', stepsWord: 'steps',
+    calendar: 'Calendar', month: 'Month', year: 'Year', prev: 'Previous', next: 'Next',
+    legMet: 'Goal reached', legPart: 'Walked, short of the goal', legNone: 'Didn’t walk',
+    achievements: 'Achievements', todaySessions: 'Today’s sessions',
+    weekdays: 'MTWTFSS',
+    hello: h => h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening',
+    msgDone: extra => `Goal reached! 🎉 ${extra} bonus steps on top.`,
+    msgWalking: (left, mins) => `Looking great. ${left} steps to go, about ${mins} min at this pace.`,
+    msgZero: mins => `No walking yet today. Hop on: ${mins} min and you’re done.`,
+    msgAlmost: (left, mins) => `Almost there! Just ${left} steps, about ${mins} min. Don’t stop now.`,
+    msgLeft: (left, mins) => `${left} steps to go, about ${mins} min. A little more and it’s done.`,
+    walking: 'Walking now', idle: 'Treadmill connected, stopped', bleOff: 'Bluetooth disconnected',
+    searching: 'Looking for the treadmill…', serverDown: 'Server disconnected, retrying…',
+    connectBtn: 'Connect treadmill', disconnectBtn: 'Disconnect treadmill',
+    remOn: h => `Reminder at ${h}:00 if you’re behind`, remOff: 'Reminder off',
+    dayRow: n => n === 1 ? 'day in a row' : 'days in a row',
+    streakToday: best => `Today counts already. Best streak: ${best} days.`,
+    streakKeep: best => `Hit the goal today to keep it. Best streak: ${best} days.`,
+    streakStart: 'Hit today’s goal to light up your streak.',
+    xp: (xp, left, next) => `${xp} XP · ${left} to level ${next}`,
+    camKm: (km, total) => `${km} of ${total} km`,
+    camNext: (prev, next, left) => `You left ${prev}. Next stop: <b>${next}</b>, ${left} km away.`,
+    camDone: '⛪ You made it to Santiago de Compostela!',
+    goalLine: 'goal', stepsUnit: 'steps',
+    achCount: (n, total) => `${n} of ${total}`, achOn: ts => 'Unlocked on ' + ts, achOff: 'Locked',
+    noSessions: 'None yet. Go for the first one!',
+    toastAch: (icon, name) => `${icon} Achievement unlocked: ${name}`, toastGoal: '🎉 Daily goal reached!',
+    toastLevel: (n, name) => `⬆️ Level ${n}: ${name}!`,
+    noWalk: 'no walking', calSummary: (w, c, m, km) => `walked ${w} of ${c} days · ${m} goals hit · ${km} km`, noData: 'no data',
+    remPrompt: 'If you haven’t hit your goal by this hour, I’ll remind you once.\nWhat time? (0-22, or type "no" to turn it off)',
+    speedToast: v => `Speed: ${v} km/h`, sendFail: '⚠️ Couldn’t send the command',
+    confirmOff: 'The treadmill is running. Disconnect anyway?',
+    searchingToast: '🔌 Looking for the treadmill…',
+    offToast: '📴 Bluetooth disconnected: it won’t reconnect until you press Connect',
+    changeFail: '⚠️ Couldn’t change it', goalPrompt: 'Daily step goal:',
+  },
+  es: {
+    remTitle: 'Cambiar los recordatorios', remDefault: 'Avisos',
+    svcTitle: 'Conectar o desconectar el Bluetooth de la cinta', svcDefault: 'Desconectar',
+    connecting: 'Conectando…', stepsOf: 'pasos de', goalTitle: 'Cambiar objetivo', activeMin: 'min activos',
+    live: 'En directo', sesSteps: 'pasos sesión', sesKm: 'km sesión', time: 'tiempo', cadence: 'pasos/min',
+    slower: 'Bajar 0,5 km/h', faster: 'Subir 0,5 km/h', start: '▶ Empezar', stop: '■ Parar',
+    off: '⏻ Apagar del todo', on: '⏻ Encender',
+    streak: 'Racha', level: 'Nivel', rank: 'Rango', records: 'Récords',
+    bestDay: 'pasos en tu mejor día', topSpeed: 'km/h de velocidad máxima', totalKm: 'km acumulados',
+    camino: 'Tu Camino de Santiago', last7: 'Últimos 7 días', hourly: 'Hoy por horas', stepsWord: 'pasos',
+    calendar: 'Calendario', month: 'Mes', year: 'Año', prev: 'Anterior', next: 'Siguiente',
+    legMet: 'Objetivo cumplido', legPart: 'Anduve, sin llegar', legNone: 'No anduve',
+    achievements: 'Logros', todaySessions: 'Sesiones de hoy',
+    weekdays: 'LMXJVSD',
+    hello: h => h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches',
+    msgDone: extra => `¡Objetivo cumplido! 🎉 Llevas ${extra} pasos de propina.`,
+    msgWalking: (left, mins) => `Vas genial. Te faltan ${left} pasos, unos ${mins} min a este ritmo.`,
+    msgZero: mins => `Hoy aún no has andado. Súbete: ${mins} min y lo tienes.`,
+    msgAlmost: (left, mins) => `¡Casi! Solo ${left} pasos, unos ${mins} min. No lo dejes ahora.`,
+    msgLeft: (left, mins) => `Te faltan ${left} pasos, unos ${mins} min. Un ratito más y cae.`,
+    walking: 'Andando ahora', idle: 'Cinta conectada, parada', bleOff: 'Bluetooth desconectado',
+    searching: 'Buscando la cinta…', serverDown: 'Servidor desconectado, reintentando…',
+    connectBtn: 'Conectar cinta', disconnectBtn: 'Desconectar cinta',
+    remOn: h => `Aviso a las ${h}:00 si no has cumplido`, remOff: 'Aviso desactivado',
+    dayRow: n => n === 1 ? 'día seguido' : 'días seguidos',
+    streakToday: best => `Hoy ya cuenta. Tu mejor racha: ${best} días.`,
+    streakKeep: best => `Cumple hoy para no perderla. Mejor racha: ${best} días.`,
+    streakStart: 'Cumple el objetivo de hoy para encender la racha.',
+    xp: (xp, left, next) => `${xp} XP · faltan ${left} para el nivel ${next}`,
+    camKm: (km, total) => `${km} de ${total} km`,
+    camNext: (prev, next, left) => `Saliste de ${prev}. Próxima parada: <b>${next}</b>, a ${left} km.`,
+    camDone: '⛪ ¡Has llegado a Santiago de Compostela!',
+    goalLine: 'objetivo', stepsUnit: 'pasos',
+    achCount: (n, total) => `${n} de ${total}`, achOn: ts => 'Conseguido el ' + ts, achOff: 'Bloqueado',
+    noSessions: 'Todavía ninguna. ¡A por la primera!',
+    toastAch: (icon, name) => `${icon} Logro desbloqueado: ${name}`, toastGoal: '🎉 ¡Objetivo del día cumplido!',
+    toastLevel: (n, name) => `⬆️ ¡Nivel ${n}: ${name}!`,
+    noWalk: 'no anduviste', calSummary: (w, c, m, km) => `${w} de ${c} días andados · ${m} cumplidos · ${km} km`, noData: 'sin datos',
+    remPrompt: 'Si a esta hora no has cumplido el objetivo, te aviso una vez.\n¿A qué hora? (0-22, o escribe "no" para desactivarlo)',
+    speedToast: v => `Velocidad: ${v} km/h`, sendFail: '⚠️ No se pudo enviar la orden',
+    confirmOff: 'La cinta está en marcha. ¿Desconectar igualmente?',
+    searchingToast: '🔌 Buscando la cinta…',
+    offToast: '📴 Bluetooth desconectado: no se reconectará hasta que pulses Conectar',
+    changeFail: '⚠️ No se pudo cambiar', goalPrompt: 'Objetivo de pasos al día:',
+  },
+}[LANG];
+document.querySelectorAll('[data-t]').forEach(e => { e.textContent = STRINGS[e.dataset.t]; });
+document.querySelectorAll('[data-tt]').forEach(e => { e.title = STRINGS[e.dataset.tt]; });
+
 const $ = id => document.getElementById(id);
-const nf = (n, d = 0) => n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
+const nf = (n, d = 0) => n.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
 const hms = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
                    return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0'); };
-// solo toca el DOM si cambia, para no reiniciar animaciones cada segundo
+// only touch the DOM when something changes, so animations don't restart every second
 const cache = {};
 const html = (id, h) => { if (cache[id] !== h) { cache[id] = h; $(id).innerHTML = h; } };
 const text = (id, t) => { if (cache[id] !== t) { cache[id] = t; $(id).textContent = t; } };
@@ -381,16 +479,15 @@ function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add(
                     clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 5000); }
 
 function message(s) {
-  const left = s.goal - s.today.steps, ses = s.live.session;
-  if (left <= 0) return `¡Objetivo cumplido! 🎉 Llevas ${nf(-left)} pasos de propina.`;
-  // Cadencia según la velocidad actual (ajuste a tus datos: 2,5 km/h≈85, 3,1≈89, 3,5≈94, 4,2≈99 pasos/min).
-  // Antes usaba la media de toda la sesión, que apenas cambiaba al subir la velocidad.
+  const left = s.goal - s.today.steps;
+  if (left <= 0) return STRINGS.msgDone(nf(-left));
+  // Cadence from the current speed (fitted to real data: 2.5 km/h≈85, 3.1≈89, 3.5≈94, 4.2≈99 steps/min).
   const cad = s.live.walking && s.live.speed > 0 ? Math.min(130, Math.max(60, 65 + 8 * s.live.speed)) : 89;
   const mins = Math.ceil(left / cad);
-  if (s.live.walking) return `Vas genial. Te faltan ${nf(left)} pasos, unos ${mins} min a este ritmo.`;
-  if (s.today.steps === 0) return `Hoy aún no has andado. Súbete: ${mins} min y lo tienes.`;
-  if (left < s.goal * .25) return `¡Casi! Solo ${nf(left)} pasos, unos ${mins} min. No lo dejes ahora.`;
-  return `Te faltan ${nf(left)} pasos, unos ${mins} min. Un ratito más y cae.`;
+  if (s.live.walking) return STRINGS.msgWalking(nf(left), mins);
+  if (s.today.steps === 0) return STRINGS.msgZero(mins);
+  if (left < s.goal * .25) return STRINGS.msgAlmost(nf(left), mins);
+  return STRINGS.msgLeft(nf(left), mins);
 }
 
 function buildRoute(cam) {
@@ -409,17 +506,17 @@ let routeLen = 0;
 function render(s) {
   const t = s.today, pct = t.steps / s.goal, now = new Date();
   $('pill').className = 'pill ' + (s.live.walking ? 'on' : s.live.connected ? 'idle' : '');
-  text('conn', s.live.walking ? 'Andando ahora' : s.live.connected ? 'Cinta conectada, parada' : s.live.ble_off ? 'Bluetooth desconectado' : 'Buscando la cinta…');
+  text('conn', s.live.walking ? STRINGS.walking : s.live.connected ? STRINGS.idle : s.live.ble_off ? STRINGS.bleOff : STRINGS.searching);
   $('svc').firstChild.textContent = s.live.ble_off ? '🔌 ' : '📴 ';
-  text('svc-t', s.live.ble_off ? 'Conectar cinta' : 'Desconectar cinta');
-  text('date', now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }));
-  text('hello', now.getHours() < 6 ? 'Buenas noches' : now.getHours() < 13 ? 'Buenos días' : now.getHours() < 21 ? 'Buenas tardes' : 'Buenas noches');
+  text('svc-t', s.live.ble_off ? STRINGS.connectBtn : STRINGS.disconnectBtn);
+  text('date', now.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }));
+  text('hello', STRINGS.hello(now.getHours()));
   text('steps', nf(t.steps)); text('goal', nf(s.goal)); text('pct', nf(pct * 100) + ' %');
   $('ring').style.strokeDashoffset = C * (1 - Math.min(1, pct));
   text('msg', message(s));
   text('km', nf(t.dist / 1000, 2)); text('min', nf(Math.round(t.secs / 60))); text('kcal', nf(t.kcal));
 
-  text('rem-t', s.reminder.enabled ? `Aviso a las ${s.reminder.hour}:00 si no has cumplido` : 'Aviso desactivado');
+  text('rem-t', s.reminder.enabled ? STRINGS.remOn(s.reminder.hour) : STRINGS.remOff);
   const ses = s.live.session;
   $('live').classList.toggle('walking', s.live.walking);
   if (s.live.walking) $('live').style.setProperty('--beltdur', (1.6 / s.live.speed).toFixed(2) + 's');
@@ -428,73 +525,71 @@ function render(s) {
   const lv = s.live, conn = lv.connected;
   $('rc-go').disabled = !conn; $('rc-off').disabled = !conn;
   $('rc-go').classList.toggle('stop', lv.walking);
-  text('rc-go', lv.walking ? '■ Parar' : '▶ Empezar');
+  text('rc-go', lv.walking ? STRINGS.stop : STRINGS.start);
   $('rc-down').disabled = $('rc-up').disabled = !lv.walking;
-  text('rc-off', lv.asleep ? '⏻ Encender' : '⏻ Apagar del todo');
+  text('rc-off', lv.asleep ? STRINGS.on : STRINGS.off);
   const tgt = lv.walking ? (lv.target || lv.speed) : null;
   for (const b of $('rc-chips').children) { b.disabled = !lv.walking; b.classList.toggle('sel', tgt !== null && Math.abs(+b.dataset.v - tgt) < .05); }
   text('s-cad', s.live.walking && ses.secs > 30 ? nf(ses.steps / ses.secs * 60) : '—');
 
   text('streak', String(s.streak));
-  text('streak-unit', s.streak === 1 ? 'día seguido' : 'días seguidos');
+  text('streak-unit', STRINGS.dayRow(s.streak));
   $('flame').classList.toggle('off', !s.streak);
-  html('dots', s.week.map(d => `<div class="${d.steps >= s.goal ? 'met' : ''} ${d.today ? 'today' : ''}"><i></i>${d.day}</div>`).join(''));
-  text('streak-sub', pct >= 1 ? `Hoy ya cuenta. Tu mejor racha: ${s.best_streak} días.`
-    : s.streak ? `Cumple hoy para no perderla. Mejor racha: ${s.best_streak} días.`
-    : 'Cumple el objetivo de hoy para encender la racha.');
+  html('dots', s.week.map(d => `<div class="${d.steps >= s.goal ? 'met' : ''} ${d.today ? 'today' : ''}"><i></i>${STRINGS.weekdays[d.wd]}</div>`).join(''));
+  text('streak-sub', pct >= 1 ? STRINGS.streakToday(s.best_streak)
+    : s.streak ? STRINGS.streakKeep(s.best_streak) : STRINGS.streakStart);
 
   const L = s.level;
   text('lvl-n', String(L.n)); text('lvl-name', L.name);
   $('lvl-bar').style.width = (L.xp - L.lo) / (L.hi - L.lo) * 100 + '%';
-  text('lvl-xp', `${nf(L.xp)} XP · faltan ${nf(L.hi - L.xp)} para el nivel ${L.n + 1}`);
+  text('lvl-xp', STRINGS.xp(nf(L.xp), nf(L.hi - L.xp), L.n + 1));
 
   text('r-best', nf(s.totals.best_steps)); text('r-speed', nf(s.totals.max_speed, 1)); text('r-total', nf(s.totals.dist / 1000, 1));
 
   const cam = s.camino, frac = Math.min(1, cam.km / cam.total);
   if (!routeLen) routeLen = buildRoute(cam);
-  text('cam-sub', `${nf(cam.km, 1)} de ${cam.total} km`);
+  text('cam-sub', STRINGS.camKm(nf(cam.km, 1), cam.total));
   $('rdone').style.strokeDashoffset = routeLen * (1 - frac);
   const me = $('rbase').getPointAtLength(routeLen * frac);
   for (const id of ['rme', 'rhalo']) { $(id).setAttribute('cx', me.x); $(id).setAttribute('cy', me.y); }
   document.querySelectorAll('#rstops [data-km]').forEach(e => e.classList.toggle('ok', +e.dataset.km <= cam.km));
-  html('cam-msg', cam.next ? `Saliste de ${cam.prev}. Próxima parada: <b>${cam.next.name}</b>, a ${nf(cam.next.left, 1)} km.`
-                           : '⛪ ¡Has llegado a Santiago de Compostela!');
+  html('cam-msg', cam.next ? STRINGS.camNext(cam.prev, cam.next.name, nf(cam.next.left, 1)) : STRINGS.camDone);
 
   const wmax = Math.max(s.goal, ...s.week.map(d => d.steps)) * 1.08;
-  html('week', `<div class="goal" style="bottom:${s.goal / wmax * (170 - 18 - 23) + 23}px"><span>objetivo</span></div>` + s.week.map(d =>
-    `<div class="col ${d.today ? 'today' : ''}" title="${nf(d.steps)} pasos · ${nf(d.dist / 1000, 2)} km">
+  html('week', `<div class="goal" style="bottom:${s.goal / wmax * (170 - 18 - 23) + 23}px"><span>${STRINGS.goalLine}</span></div>` + s.week.map(d =>
+    `<div class="col ${d.today ? 'today' : ''}" title="${nf(d.steps)} ${STRINGS.stepsUnit} · ${nf(d.dist / 1000, 2)} km">
        <span class="val">${d.steps ? nf(d.steps) : ''}</span>
        <div class="b ${d.steps >= s.goal ? 'met' : d.today ? 'now' : ''}" style="height:${d.steps / wmax * 100}%"></div>
-       <span class="lab">${d.day}</span></div>`).join(''));
+       <span class="lab">${STRINGS.weekdays[d.wd]}</span></div>`).join(''));
   const hmax = Math.max(500, ...s.hourly), hnow = now.getHours();
-  html('hours', s.hourly.map((v, h) => `<div class="col" title="${h}:00 · ${nf(v)} pasos">
+  html('hours', s.hourly.map((v, h) => `<div class="col" title="${h}:00 · ${nf(v)} ${STRINGS.stepsUnit}">
        <div class="b ${h === hnow ? 'now' : v ? 'met' : ''}" style="height:${v / hmax * 100}%"></div>
        <span class="lab">${h % 3 ? '' : h + 'h'}</span></div>`).join(''));
 
   const on = s.achievements.filter(a => a.ts);
-  text('ach-count', `${on.length} de ${s.achievements.length}`);
-  html('ach', s.achievements.map(a => `<div class="a ${a.ts ? 'on' : ''}" title="${a.ts ? 'Conseguido el ' + a.ts : 'Bloqueado'}">
+  text('ach-count', STRINGS.achCount(on.length, s.achievements.length));
+  html('ach', s.achievements.map(a => `<div class="a ${a.ts ? 'on' : ''}" title="${a.ts ? STRINGS.achOn(a.ts) : STRINGS.achOff}">
       <div class="medal">${a.icon}</div><b>${a.name}</b><span>${a.desc}</span></div>`).join(''));
 
   html('sess', s.sessions.length ? s.sessions.map(x => `<div class="row"><time>${x.start}</time>
-      <div><b>${nf(x.steps)}</b> pasos</div><div><b>${nf(x.dist / 1000, 2)}</b> km</div><div><b>${hms(x.secs)}</b></div></div>`).join('')
-    : '<p class="empty">Todavía ninguna. ¡A por la primera!</p>');
+      <div><b>${nf(x.steps)}</b> ${STRINGS.stepsUnit}</div><div><b>${nf(x.dist / 1000, 2)}</b> km</div><div><b>${hms(x.secs)}</b></div></div>`).join('')
+    : `<p class="empty">${STRINGS.noSessions}</p>`);
 
   renderCal(s);
 
   if (prev) {
     const had = new Set(prev.achievements.filter(a => a.ts).map(a => a.id));
     const fresh = on.filter(a => !had.has(a.id));
-    if (fresh.length) { toast(`${fresh[0].icon} Logro desbloqueado: ${fresh[0].name}`); confetti(); }
-    if (prev.today.steps < prev.goal && t.steps >= s.goal) { toast('🎉 ¡Objetivo del día cumplido!'); confetti(); }
-    else if (L.n > prev.level.n) { toast(`⬆️ ¡Nivel ${L.n}: ${L.name}!`); confetti(); }
+    if (fresh.length) { toast(STRINGS.toastAch(fresh[0].icon, fresh[0].name)); confetti(); }
+    if (prev.today.steps < prev.goal && t.steps >= s.goal) { toast(STRINGS.toastGoal); confetti(); }
+    else if (L.n > prev.level.n) { toast(STRINGS.toastLevel(L.n, L.name)); confetti(); }
   }
   prev = s;
 }
 
-// ── calendario mes / año ──
+// ── month / year calendar ──
 const cal = { mode: 'm', y: new Date().getFullYear(), m: new Date().getMonth() };
-const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const monthName = m => new Date(2000, m, 1).toLocaleDateString(LOCALE, { month: 'long' });
 const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 const kfmt = n => n >= 1000 ? nf(n / 1000, 1) + 'k' : nf(n);
 
@@ -503,15 +598,15 @@ function dayInfo(s, y, m, d) {
   const first = Object.keys(s.history).sort()[0] || todayKey;
   const [steps, dist] = s.history[key] || [0, 0];
   const cls = key > todayKey || key < first ? 'off' : steps >= s.goal ? 'd-met' : steps > 0 ? 'd-part' : 'd-none';
-  const label = new Date(y, m, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-  const tip = cls === 'off' ? label : `${label} · ${steps ? nf(steps) + ' pasos · ' + nf(dist / 1000, 2) + ' km' : 'no anduviste'}`;
+  const label = new Date(y, m, d).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
+  const tip = cls === 'off' ? label : `${label} · ${steps ? nf(steps) + ' ' + STRINGS.stepsUnit + ' · ' + nf(dist / 1000, 2) + ' km' : STRINGS.noWalk}`;
   return { key, steps, dist, cls, tip, today: key === todayKey, counted: cls !== 'off' };
 }
 
 function summary(s, list) {
   const c = list.filter(x => x.counted), walked = c.filter(x => x.steps > 0), met = c.filter(x => x.steps >= s.goal);
   const km = walked.reduce((a, x) => a + x.dist, 0) / 1000;
-  return c.length ? `${walked.length} de ${c.length} días andados · ${met.length} cumplidos · ${nf(km, 1)} km` : 'sin datos';
+  return c.length ? STRINGS.calSummary(walked.length, c.length, met.length, nf(km, 1)) : STRINGS.noData;
 }
 
 function renderCal(s) {
@@ -519,15 +614,15 @@ function renderCal(s) {
   const now = new Date(), first = Object.keys(s.history).sort()[0];
   const fy = first ? +first.slice(0, 4) : now.getFullYear(), fm = first ? +first.slice(5, 7) - 1 : now.getMonth();
   $('cal-m').classList.toggle('sel', cal.mode === 'm'); $('cal-y').classList.toggle('sel', cal.mode === 'y');
-  const lead = (y, m) => (new Date(y, m, 1).getDay() + 6) % 7;  // huecos antes del día 1 (semana empieza en lunes)
+  const lead = (y, m) => (new Date(y, m, 1).getDay() + 6) % 7;  // blanks before day 1 (weeks start on Monday)
   const ndays = (y, m) => new Date(y, m + 1, 0).getDate();
   if (cal.mode === 'm') {
     const { y, m } = cal, days = Array.from({ length: ndays(y, m) }, (_, i) => dayInfo(s, y, m, i + 1));
-    text('cal-title', `${MES[m]} ${y}`);
+    text('cal-title', `${monthName(m)} ${y}`);
     $('cal-prev').disabled = y * 12 + m <= fy * 12 + fm;
     $('cal-next').disabled = y * 12 + m >= now.getFullYear() * 12 + now.getMonth();
     text('cal-sub', summary(s, days));
-    html('cal', '<div class="month">' + 'LMXJVSD'.split('').map(w => `<div class="wd">${w}</div>`).join('')
+    html('cal', '<div class="month">' + STRINGS.weekdays.split('').map(w => `<div class="wd">${w}</div>`).join('')
       + '<div class="c blank"></div>'.repeat(lead(y, m))
       + days.map((x, i) => `<div class="c ${x.cls} ${x.today ? 'today' : ''}" title="${x.tip}"><span class="n">${i + 1}</span>
           <span class="v">${x.cls === 'd-met' ? '✓ ' + kfmt(x.steps) : x.cls === 'd-part' ? kfmt(x.steps) : ''}</span>
@@ -537,11 +632,11 @@ function renderCal(s) {
     const y = cal.y, all = [];
     text('cal-title', String(y));
     $('cal-prev').disabled = y <= fy; $('cal-next').disabled = y >= now.getFullYear();
-    const months = MES.map((name, m) => {
+    const months = Array.from({ length: 12 }, (_, m) => {
       const days = Array.from({ length: ndays(y, m) }, (_, i) => dayInfo(s, y, m, i + 1));
       all.push(...days);
       const met = days.filter(x => x.counted && x.steps >= s.goal).length;
-      return `<div><h3>${name.slice(0, 3)}${met ? `<em>${met} ✓</em>` : ''}</h3><div class="mini">`
+      return `<div><h3>${monthName(m).slice(0, 3)}${met ? `<em>${met} ✓</em>` : ''}</h3><div class="mini">`
         + '<i class="blank"></i>'.repeat(lead(y, m))
         + days.map(x => `<i class="${x.cls} ${x.today ? 'today' : ''}" title="${x.tip}"></i>`).join('') + '</div></div>';
     });
@@ -556,7 +651,7 @@ $('cal-next').onclick = () => { if (cal.mode === 'y') cal.y++; else if (++cal.m 
 
 $('rem').onclick = async () => {
   const r = prev ? prev.reminder : { enabled: true, hour: 18 };
-  const v = prompt('Si a esta hora no has cumplido el objetivo, te aviso una vez.\n¿A qué hora? (0-22, o escribe "no" para desactivarlo)', r.enabled ? r.hour : 'no');
+  const v = prompt(STRINGS.remPrompt, r.enabled ? r.hour : 'no');
   if (v === null) return;
   const h = parseInt(v, 10);
   await fetch('/api/reminder', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -569,8 +664,8 @@ async function control(action, extra) {
       body: JSON.stringify({ action, ...extra }) });
     const j = await r.json();
     if (!r.ok) toast('⚠️ ' + j.error);
-    else if (j.target && action !== 'start') toast(`Velocidad: ${nf(j.target, 1)} km/h`);
-  } catch (e) { toast('⚠️ No se pudo enviar la orden'); }
+    else if (j.target && action !== 'start') toast(STRINGS.speedToast(nf(j.target, 1)));
+  } catch (e) { toast(STRINGS.sendFail); }
 }
 for (const v of [2, 2.5, 3, 3.5, 4]) {
   const b = document.createElement('button'); b.className = 'rb chip'; b.dataset.v = v; b.textContent = nf(v, 1);
@@ -583,16 +678,16 @@ $('rc-off').onclick = () => control(prev && prev.live.asleep ? 'wake' : 'sleep')
 
 $('svc').onclick = async () => {
   const on = !!(prev && prev.live.ble_off);
-  if (!on && prev && prev.live.walking && !confirm('La cinta está en marcha. ¿Desconectar igualmente?')) return;
+  if (!on && prev && prev.live.walking && !confirm(STRINGS.confirmOff)) return;
   try {
     const r = await fetch('/api/service', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on }) });
     if (!r.ok) throw 0;
-    toast(on ? '🔌 Buscando la cinta…' : '📴 Bluetooth desconectado: no se reconectará hasta que pulses Conectar');
-  } catch (e) { toast('⚠️ No se pudo cambiar'); }
+    toast(on ? STRINGS.searchingToast : STRINGS.offToast);
+  } catch (e) { toast(STRINGS.changeFail); }
 };
 
 $('goal').onclick = async () => {
-  const v = parseInt(prompt('Objetivo de pasos al día:', prev ? prev.goal : 8000), 10);
+  const v = parseInt(prompt(STRINGS.goalPrompt, prev ? prev.goal : 8000), 10);
   if (v) await fetch('/api/goal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ goal: v }) });
 };
 
@@ -611,12 +706,12 @@ function confetti() {
   })();
 }
 
-if (location.search.includes('static')) {  // una sola lectura, para capturas
+if (location.search.includes('static')) {  // a single read, for screenshots
   fetch('/api/state').then(r => r.json()).then(render);
 } else {
   const es = new EventSource('/api/stream');
   es.onmessage = e => render(JSON.parse(e.data));
-  es.onerror = () => { $('pill').className = 'pill'; text('conn', 'Servidor desconectado, reintentando…'); };
+  es.onerror = () => { $('pill').className = 'pill'; text('conn', STRINGS.serverDown); };
 }
 </script>
 </body>
